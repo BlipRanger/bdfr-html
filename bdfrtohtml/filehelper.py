@@ -5,6 +5,7 @@ import jinja2
 import json
 import os
 import logging
+import urllib
 from bdfrtohtml import util
 import pkgutil
 from PIL import Image
@@ -86,7 +87,7 @@ def find_matching_media(post, input_folder, output_folder):
         for f in fnames:
             if post['id'] in f and not f.endswith('.json') and not f.endswith('.html'):
                 logging.debug(f"Existing media found: {os.path.join(dirpath + f)}")
-                paths.append(os.path.join('media/', f))
+                paths.append(os.path.join('media/', urllib.parse.quote(f, safe='/', encoding=None, errors=None)))
     if len(paths) > 0:
         logging.debug(f"Existing media found for {post['id']}")
         post['paths'] = paths
@@ -96,7 +97,7 @@ def find_matching_media(post, input_folder, output_folder):
             if post['id'] in f and not f.endswith('.json'):
                 logging.debug(f"New matching media found: {os.path.join(dirpath + f)}")
                 copy_media(os.path.join(dirpath, f), os.path.join(media_folder, f))
-                paths.append(os.path.join('media/', f))
+                paths.append(os.path.join('media/', urllib.parse.quote(f, safe='/', encoding=None, errors=None)))
     post['paths'] = paths
     return post
 
