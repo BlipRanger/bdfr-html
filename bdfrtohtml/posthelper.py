@@ -7,11 +7,30 @@ import sys
 
 logger = logging.getLogger(__name__)
 
+# Normalize the permalink to a relative path so templates can add the domain
+def normalize_permalink(post):
+    permalink = post.get('permalink')
+    if isinstance(permalink, str) and permalink:
+        for prefix in ('https://www.reddit.com', 'http://www.reddit.com',
+                       'https://reddit.com', 'http://reddit.com'):
+            if permalink.startswith(prefix):
+                permalink = permalink[len(prefix):]
+                break
+        permalink = permalink.partition('?')[0]
+        if not permalink.startswith('/'):
+            permalink = '/' + permalink
+        if not permalink.endswith('/'):
+            permalink += '/'
+        post['permalink'] = permalink
+    return post
+
 #Get subreddit name from post
 def get_sub_from_post(post):
+    post = normalize_permalink(post)
     if post.get('subreddit') is None:
         link = post['permalink']
-        post['subreddit'] = link.split('/')[2]
+        if link:
+            post['subreddit'] = link.split('/')[2]
     return post
 
 # Recover deleted posts via pushshift
